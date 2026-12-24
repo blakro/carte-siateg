@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- durcissement : bloque plugins/embeds, l'injection de <base>, l'envoi de formulaires
-     et le clickjacking (frame-ancestors). Ne restreint pas script/connect → OCR intact. -->
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<!-- durcissement : bloque plugins/embeds, l'injection de <base> et l'envoi de formulaires.
+     Ne restreint pas script/connect → OCR intact. -->
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0A1019">
 <title>Carte — SIATeG</title>
@@ -20,7 +20,32 @@
 <script src="./vendor/jsQR.js"></script>
 <script src="./vendor/tesseract/tesseract.min.js" defer></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+/* polices hébergées avec l'app : aucun appel à un serveur extérieur, et elles marchent hors-ligne.
+   « latin-ext » (ɓ, ɗ, ƙ, ŋ…) n'est téléchargé que si un nom en a besoin. */
+@font-face{font-family:'Inter';font-weight:100 900;font-display:swap;
+  src:url('./vendor/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Inter';font-weight:100 900;font-display:swap;
+  src:url('./vendor/fonts/inter-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-weight:300 700;font-display:swap;
+  src:url('./vendor/fonts/space-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Space Grotesk';font-weight:300 700;font-display:swap;
+  src:url('./vendor/fonts/space-grotesk-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Mono';font-weight:400;font-display:swap;
+  src:url('./vendor/fonts/space-mono-latin-ext-400.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Space Mono';font-weight:400;font-display:swap;
+  src:url('./vendor/fonts/space-mono-latin-400.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Mono';font-weight:700;font-display:swap;
+  src:url('./vendor/fonts/space-mono-latin-ext-700.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Space Mono';font-weight:700;font-display:swap;
+  src:url('./vendor/fonts/space-mono-latin-700.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 
 :root{
   --ground:#0A1019;
@@ -565,15 +590,15 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;
     <div class="eyebrow">Mon profil</div>
     <div class="form">
       <div class="grid2">
-        <div class="field"><label>Prénom</label><input id="f-first" placeholder="Aïcha"></div>
-        <div class="field"><label>Nom</label><input id="f-last" placeholder="Oumarou"></div>
+        <div class="field"><label for="f-first">Prénom</label><input id="f-first" autocomplete="given-name" placeholder="Aïcha"></div>
+        <div class="field"><label for="f-last">Nom</label><input id="f-last" autocomplete="family-name" placeholder="Oumarou"></div>
       </div>
-      <div class="field"><label>Rôle / Titre</label><input id="f-role" placeholder="Data Scientist"></div>
-      <div class="field"><label>Organisation</label><input id="f-org" placeholder="Université Abdou Moumouni"></div>
-      <div class="field"><label>Téléphone</label><input id="f-phone" type="tel" placeholder="+227 90 00 00 00"></div>
-      <div class="field"><label>Email</label><input id="f-email" type="email" placeholder="aicha@email.com"></div>
-      <div class="field"><label>LinkedIn (lien du profil)</label><input id="f-linkedin" placeholder="linkedin.com/in/aicha"></div>
-      <div class="field"><label>GitHub (lien ou pseudo)</label><input id="f-github" placeholder="github.com/aicha"></div>
+      <div class="field"><label for="f-role">Rôle / Titre</label><input id="f-role" autocomplete="organization-title" placeholder="Data Scientist"></div>
+      <div class="field"><label for="f-org">Organisation</label><input id="f-org" autocomplete="organization" placeholder="Université Abdou Moumouni"></div>
+      <div class="field"><label for="f-phone">Téléphone</label><input id="f-phone" autocomplete="tel" type="tel" placeholder="+227 90 00 00 00"></div>
+      <div class="field"><label for="f-email">Email</label><input id="f-email" autocomplete="email" type="email" placeholder="aicha@email.com"></div>
+      <div class="field"><label for="f-linkedin">LinkedIn (lien du profil)</label><input id="f-linkedin" placeholder="linkedin.com/in/aicha"></div>
+      <div class="field"><label for="f-github">GitHub (lien ou pseudo)</label><input id="f-github" placeholder="github.com/aicha"></div>
       <div class="row">
         <button class="btn ghost" onclick="go('card')">Annuler</button>
         <button class="btn primary" onclick="saveProfile()">Enregistrer</button>
@@ -633,7 +658,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;
     <div class="row" id="exportRow2" style="display:none;margin-top:10px">
       <button class="btn ghost" onclick="exportAll()">Exporter le fichier (.vcf)</button>
     </div>
-    <div class="ocr-note" id="bulkNote" style="display:none">Un seul fichier avec tous tes contacts — Android l'importe dans Google Contacts (Gmail), iPhone dans Contacts.</div>
+    <div class="ocr-note" id="bulkNote" style="display:none">Un seul fichier avec tous tes contacts — Android l'importe dans Google Contacts (Gmail), iPhone dans Contacts.<br><b id="keepNote"></b></div>
   </section>
 
   <!-- ===== AGENDA ===== -->
@@ -642,12 +667,12 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;
 
     <div id="progBody"></div>
 
-    <div class="row">
+    <div class="row" id="icsRow">
       <button class="btn ghost" onclick="exportAgenda()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
         Ajouter l'agenda à mon calendrier (.ics)</button>
     </div>
-    <div class="ocr-note">Fichier .ics standard — s'ouvre dans Google Agenda, Apple Calendrier, Outlook…</div>
+    <div class="ocr-note" id="icsNote">Fichier .ics standard — s'ouvre dans Google Agenda, Apple Calendrier, Outlook…</div>
   </section>
 
 </div>
@@ -691,14 +716,14 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;
     </div>
     <div class="form">
       <div class="grid2">
-        <div class="field"><label>Prénom</label><input id="r-first"></div>
-        <div class="field"><label>Nom</label><input id="r-last"></div>
+        <div class="field"><label for="r-first">Prénom</label><input id="r-first" autocomplete="off"></div>
+        <div class="field"><label for="r-last">Nom</label><input id="r-last" autocomplete="off"></div>
       </div>
-      <div class="field"><label>Rôle / Titre</label><input id="r-role"></div>
-      <div class="field"><label>Organisation</label><input id="r-org"></div>
-      <div class="field"><label>Téléphone</label><input id="r-phone" type="tel"></div>
-      <div class="field"><label>Email</label><input id="r-email" type="email"></div>
-      <div class="field"><label>LinkedIn / Site</label><input id="r-linkedin"></div>
+      <div class="field"><label for="r-role">Rôle / Titre</label><input id="r-role" autocomplete="off"></div>
+      <div class="field"><label for="r-org">Organisation</label><input id="r-org" autocomplete="off"></div>
+      <div class="field"><label for="r-phone">Téléphone</label><input id="r-phone" autocomplete="off" type="tel"></div>
+      <div class="field"><label for="r-email">Email</label><input id="r-email" autocomplete="off" type="email"></div>
+      <div class="field"><label for="r-linkedin">LinkedIn / Site</label><input id="r-linkedin" autocomplete="off"></div>
       <div class="row">
         <button class="btn ghost" onclick="closeReview()">Annuler</button>
         <button class="btn primary" onclick="confirmReview()">Ajouter le contact</button>
@@ -769,14 +794,15 @@ const EVENT = {
 /* Chaque session : start/end en "HH:MM", place (Présentiel/Hybride), kind (badge),
    title, desc (facultatif), who[] (intervenants), mod (modérateur), brk:true pour
    les pauses/logistique. Ajoute un objet dans "days" pour une nouvelle journée.
-   delay:<minutes> sur une journée = bandeau « retard au démarrage » (info seulement,
-   les heures affichées ne bougent pas) — mets 0 / retire-le quand c'est à l'heure. */
+   salle:"…" (facultatif) affiche la salle.
+   delay:<minutes> sur une journée = bandeau « retard au démarrage », affiché le jour
+   même seulement (info : les heures affichées ne bougent pas) — mets 0 quand c'est à l'heure. */
 const PROGRAM = {
   days: [
     {
       date: "2026-07-23",            // Jour 1 — sert au statut "en cours" et à l'export .ics
       label: "Jour 1 — 23 juillet",
-      delay: 77,                     // retard au démarrage (min) : bandeau d'info seulement, n'affecte PAS les heures — mets 0 quand c'est à l'heure
+      delay: 77,                     // retard au démarrage (min)
       sessions: [
         { start:"07:30", end:"08:30", brk:true, kind:"Accueil",
           title:"Confirmation d'inscription, accueil et installation des invités",
@@ -825,29 +851,29 @@ const PROGRAM = {
       date: "2026-07-24",            // Jour 2 — formations & ateliers pratiques (en parallèle)
       label: "Jour 2 — 24 juillet · Formations & ateliers (en parallèle)",
       sessions: [
-        { start:"08:00", end:"10:00", place:"Présentiel", kind:"Workshop 1", salle:"TBD",
+        { start:"08:00", end:"10:00", place:"Présentiel", kind:"Workshop 1",
           title:"Développement d'applications IA en langues locales" },
-        { start:"08:00", end:"10:00", place:"Présentiel", kind:"Workshop 2", salle:"TBD",
+        { start:"08:00", end:"10:00", place:"Présentiel", kind:"Workshop 2",
           title:"Protection des données personnelles à l'ère de l'IA",
           lead:"Cabinet Koleram Leader Élite" },
-        { start:"10:00", end:"11:00", place:"Présentiel", kind:"Workshop 3", salle:"TBD",
+        { start:"10:00", end:"11:00", place:"Présentiel", kind:"Workshop 3",
           title:"Les bases de l'intelligence artificielle",
           lead:"Communauté IA du Niger" },
-        { start:"10:00", end:"11:00", place:"Présentiel", kind:"Workshop 4", salle:"TBD",
+        { start:"10:00", end:"11:00", place:"Présentiel", kind:"Workshop 4",
           title:"Détection des maladies agricoles, prévisions climatiques et agriculture intelligente",
           lead:"GeoMinds Africa" },
-        { start:"11:00", end:"13:00", place:"Présentiel", kind:"Workshop 5", salle:"TBD",
+        { start:"11:00", end:"13:00", place:"Présentiel", kind:"Workshop 5",
           title:"SIG et télédétection pour les non-spécialistes",
           lead:"Université André Salissou" },
-        { start:"11:00", end:"13:00", place:"Présentiel", kind:"Workshop 6", salle:"TBD",
+        { start:"11:00", end:"13:00", place:"Présentiel", kind:"Workshop 6",
           title:"IA générative : usages, limites et opportunités",
           lead:"ZAMOHA Nouvelles Technologies" },
         { start:"13:00", end:"14:00", brk:true, kind:"Pause",
           title:"Pause déjeuner · Prière · Visite des stands", who:["Tous"] },
-        { start:"14:00", end:"16:00", place:"Présentiel", kind:"Workshop 7", salle:"TBD",
+        { start:"14:00", end:"16:00", place:"Présentiel", kind:"Workshop 7",
           title:"IA pour le marketing digital — formation en langue Haoussa",
           lead:"Communauté Python" },
-        { start:"14:00", end:"16:00", place:"Présentiel", kind:"Workshop 8", salle:"TBD",
+        { start:"14:00", end:"16:00", place:"Présentiel", kind:"Workshop 8",
           title:"Comment construire un chatbot IA" },
         { start:"16:30", end:"17:00", place:"Présentiel", kind:"Cérémonie de clôture",
           title:"Clôture SIATeG 2026",
@@ -861,6 +887,17 @@ const PROGRAM = {
 
 /* ---- stockage persistant : localStorage (app installée/hébergée) →
        window.storage (aperçu claude.ai) → mémoire (dernier recours) ---- */
+/* ---- où en est le forum ? (déduit du programme ci-dessus) ---- */
+function slotDate(dayDate,t){ return new Date(`${dayDate}T${t}:00`); }
+function forumTermine(now){ return (now||new Date()) > slotDate(PROGRAM.days[PROGRAM.days.length-1].date,'23:59'); }
+// « Rencontré à … » : pendant le forum et la semaine qui suit (le temps de scanner
+// les cartes papier rapportées). Ensuite l'app reste une simple carte de visite.
+function pendantForum(now){
+  const fin=slotDate(PROGRAM.days[PROGRAM.days.length-1].date,'23:59'); fin.setDate(fin.getDate()+7);
+  now=now||new Date();
+  return now>=slotDate(PROGRAM.days[0].date,'00:00') && now<=fin;
+}
+
 const mem = {};
 const SKEY = 'siateg:';
 function lsGet(k){ try{ const v=localStorage.getItem(SKEY+k); return v==null?undefined:JSON.parse(v); }catch(e){ return undefined; } }
@@ -877,6 +914,8 @@ const store = {
     mem[k]=v;
     lsSet(k,v);
     try{ if(window.storage && window.storage.set) await window.storage.set(k, JSON.stringify(v)); }catch(e){}
+    // demande au navigateur de ne pas effacer ces données quand il manque de place
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
   }
 };
 
@@ -969,7 +1008,7 @@ function buildVCard(p){
   if(p.linkedin) L.push(`URL:${normUrl(p.linkedin)}`);
   if(p.github) L.push(`URL:${normUrl(p.github)}`);
   if(p.github) L.push(`X-SOCIALPROFILE;TYPE=github:${normUrl(p.github)}`);
-  L.push(`NOTE:${escapeVcf(EVENT.name)}`);
+  if(pendantForum()) L.push(`NOTE:${escapeVcf(EVENT.name)}`);
   L.push('END:VCARD');
   return L.join('\r\n');
 }
@@ -1101,7 +1140,7 @@ function shareWhatsApp(){
   const fn=`${p.first||''} ${p.last||''}`.trim();
   const url=appUrl();
   const link=url ? url+'#p='+packProfile(p) : '';
-  const L=[`📇 *${fn}* — ${EVENT.tag}`];
+  const L=[`📇 *${fn}*${pendantForum()?` — ${EVENT.tag}`:''}`];
   const sub=[p.role,p.org].filter(Boolean).join(', '); if(sub) L.push(sub);
   if(p.phone)    L.push(`📞 ${p.phone}`);
   if(p.email)    L.push(`✉️ ${p.email}`);
@@ -1311,8 +1350,10 @@ function parseCardText(text){
   const linkedinRe=/(linkedin\.com\/[^\s]+)/i;
   const urlRe=/((https?:\/\/)?(www\.)?[a-z0-9-]+\.(com|org|net|io|ne|fr|africa|co|tech|ai)(\/[^\s]*)?)/i;
   const phoneRe=/(\+?\(?\d[\d\s().\-]{6,}\d)/;
-  const orgKw=/(sarl|s\.a|s\.a\.r\.l|inc|ltd|llc|universit|institut|agence|agency|minist|company|trading|technolog|solutions|services|group|groupe|consult|center|centre|labo|startup|hub|bank|banque|telecom|sa\b|sas\b|corp)/i;
-  const roleKw=/(manager|director|directeur|directrice|ingénieur|ingenieur|engineer|développeur|developpeur|developer|data|scientist|analyst|analyste|chef|head|lead|founder|fondateur|ceo|cto|coo|responsable|consultant|professor|professeur|doctor|docteur|phd|étudiant|etudiant|student|chercheur|researcher|designer|expert|officer|coordinat|commercial|gérant|gerant|assistant)/i;
+  // sigles courts en mots entiers seulement : « sa » est aussi la fin d'Issa et de Moussa, « cto » le milieu de Victor ;
+  // « Labo » est aussi un nom de famille : un labo seulement en début de ligne
+  const orgKw=/(sarl|s\.a|universit|institut|agence|agency|minist|company|trading|technolog|solutions|services|group|consult|center|centre|startup|banque|telecom|laborato|^labo(?!\p{L})|(^|[^\p{L}])(sa|sas|inc|ltd|llc|corp|hub|bank)(?!\p{L}))/iu;
+  const roleKw=/(manager|director|directeur|directrice|ingénieur|ingenieur|engineer|développeur|developpeur|developer|data|scientist|analyst|analyste|chef|head|lead|founder|fondateur|responsable|consultant|professor|professeur|doctor|docteur|phd|étudiant|etudiant|student|chercheur|researcher|designer|expert|officer|coordinat|commercial|gérant|gerant|assistant|(^|[^\p{L}])(ceo|cto|coo)(?!\p{L}))/iu;
   // mots/logos à ignorer pour le NOM ; fournisseurs d'email grand public (pas une organisation)
   const noiseKw=/^(orange|lg|life|www|t[eé]l|mobile|fixe|whatsapp|e-?mail|email|bp|adresse|contact|niger|niamey|good)$/i;
   const addrKw=/(avenue|\bave\b|\brue\b|boulevard|\bbp\b|route|quartier|\bcit[eé]|niamey|niger|street|road|pharmacie|c[oô]t[eé])/i;
@@ -1420,7 +1461,8 @@ async function handleScan(data){
     const url=normUrl(data);
     let name='Contact';
     const m=url.match(/linkedin\.com\/in\/([^/?#]+)/i);
-    if(m) name=decodeURIComponent(m[1]).replace(/-/g,' ').replace(/\b\w/g,x=>x.toUpperCase());
+    let pseudo=m?m[1]:''; try{ pseudo=decodeURIComponent(pseudo); }catch(e){}   // lien mal encodé : gardé tel quel
+    if(m) name=pseudo.replace(/-/g,' ').replace(/\b\w/g,x=>x.toUpperCase());
     c={ name, first:name, last:'', role:'', org:'',
         phone:'', email:'', linkedin:url, raw:buildVCard({first:name,linkedin:url}) };
   } else {
@@ -1449,6 +1491,8 @@ function renderContacts(){
   $('exportRow').style.display='flex';
   $('exportRow2').style.display='flex';
   $('bulkNote').style.display='block';
+  $('keepNote').textContent='Ils ne sont gardés que dans ce navigateur : ajoute-les à ton téléphone pour ne pas les perdre.'
+    +(isIOS && !isStandalone ? ' Safari peut les effacer après une semaine sans ouvrir l\'app.' : '');
   list.innerHTML=contacts.map(c=>{
     const meta=[c.phone,c.email,(c.linkedin||'').replace(/^https?:\/\//,'')].filter(Boolean).join(' · ');
     return `<div class="contact">
@@ -1473,6 +1517,7 @@ function saveOne(id){
   toast('Ouvre le fichier pour l\'ajouter');
 }
 async function delOne(id){
+  const c=contacts.find(x=>x.id===id); if(!c || !confirm(`Supprimer ${c.name||'ce contact'} ?`)) return;
   contacts=contacts.filter(x=>x.id!==id);
   await store.set('contacts',contacts); renderContacts();
 }
@@ -1532,7 +1577,6 @@ function setProgDay(i){
   // petite animation de transition
   const b=$('progBody'); b.style.animation='none'; void b.offsetWidth; b.style.animation='rise .3s ease both';
 }
-function slotDate(dayDate,t){ return new Date(`${dayDate}T${t}:00`); }
 
 function statusOf(now){
   // renvoie une fonction qui classe un créneau et repère le prochain à venir
@@ -1555,21 +1599,23 @@ function statusOf(now){
 }
 
 function renderProgram(){
-  const now=new Date();
-  const {map,nextKey,anyNow}=statusOf(now);
+  const now=new Date(), fini=forumTermine(now);
+  const {map,nextKey}=statusOf(now);
   const days=PROGRAM.days;
+  const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  $('icsRow').style.display=fini?'none':'flex'; $('icsNote').style.display=fini?'none':'block';
 
   const svgCal='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v4M10 15h4"/></svg>';
 
   // jour affiché : celui d'aujourd'hui si le forum est en cours, sinon Jour 1
   if(progDay===null){
-    const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     const idx=days.findIndex(d=>d.date===today);
     progDay=idx>=0?idx:0;
   }
 
   // onglets Jour 1 / Jour 2 (+ swipe géré par startProgram)
-  let html='<div class="day-tabs">'+days.map((d,i)=>{
+  let html=fini?'<div class="delay-note">Le forum est terminé — son programme reste consultable ici</div>':'';
+  html+='<div class="day-tabs">'+days.map((d,i)=>{
     const short=d.label.split('·')[0].trim();
     return `<button class="day-tab ${i===progDay?'on':''}" onclick="setProgDay(${i})">${short}</button>`;
   }).join('')+'</div>';
@@ -1578,7 +1624,7 @@ function renderProgram(){
   html+='<div class="swipe-hint">← GLISSE POUR CHANGER DE JOUR →</div>';
 
   const day=days[progDay];
-  if(day.delay) html+=`<div class="delay-note">⏱ Retard d'environ ${fmtDelay(day.delay)} au démarrage · les heures ci-dessous restent les horaires prévus</div>`;
+  if(day.delay && day.date===today) html+=`<div class="delay-note">⏱ Retard d'environ ${fmtDelay(day.delay)} au démarrage · les heures ci-dessous restent les horaires prévus</div>`;
   const nStar=starCount(day);
   // filtre "Mes sessions" (visible dès qu'on a étoilé quelque chose)
   const anyStar=days.some(d=>starCount(d)>0);
@@ -1617,8 +1663,7 @@ function renderProgram(){
   });
   // curseur "maintenant" si on est le jour affiché, dans la plage horaire
   const nowMin=now.getHours()*60+now.getMinutes();
-  const isToday=day.date===`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  if(isToday && nowMin>=d0 && nowMin<=d1)
+  if(day.date===today && nowMin>=d0 && nowMin<=d1)
     html+=`<span class="rail-now" style="left:${((nowMin-d0)/span*100)}%"></span>`;
   html+='</div><div class="rail-hours">';
   const step=Math.max(1,Math.round(span/60/5));
@@ -1630,7 +1675,7 @@ function renderProgram(){
   const present=new Set(shown.map(si=>catOf(day.sessions[si])));
   html+='<div class="legend">'+CAT_INFO.filter(([k])=>present.has(k))
     .map(([k,l])=>`<span class="lg"><i style="background:var(--cat-${k})"></i>${l}</span>`).join('')+'</div>';
-  html+='<div class="swipe-hint" style="margin:2px 0 12px;opacity:.6">ASTUCE : APPUI LONG SUR UNE SESSION = LA SUIVRE ★</div>';
+  if(!fini) html+='<div class="swipe-hint" style="margin:2px 0 12px;opacity:.6">ASTUCE : APPUI LONG SUR UNE SESSION = LA SUIVRE ★</div>';
 
   const di=progDay;
   const starSvg=on=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.9 7.5.6-5.7 5 1.8 7.4L12 18l-6.4 3.9 1.8-7.4-5.7-5 7.5-.6z"/></svg>`;
@@ -1649,7 +1694,7 @@ function renderProgram(){
     const lead=s.lead?`<div class="slot-mod">Formateur : <b>${s.lead}</b></div>`:'';
     const mod=s.mod?`<div class="slot-mod">Modérateur : <b>${s.mod}</b></div>`:'';
     const desc=s.desc?`<div class="slot-desc">${s.desc}</div>`:'';
-    const ics=s.brk?'':`<button class="slot-ics" onclick="exportSession(${di},${si})">${svgCal} Ajouter au calendrier</button>`;
+    const ics=(s.brk||map[key]==='past')?'':`<button class="slot-ics" onclick="exportSession(${di},${si})">${svgCal} Ajouter au calendrier</button>`;
     const star=s.brk?'':`<button class="star-btn ${isStar?'on':''}" onclick="toggleStar(${di},${si})" aria-label="Suivre cette session">${starSvg(isStar)}</button>`;
     html+=`<div class="slot ${s.brk?'brk':''} cat-${catOf(s)} ${cls} ${isStar?'star':''}" id="slot-${si}">
       <div class="st-time">${fmtHM(s.start)} – ${fmtHM(s.end)}${label?`<span class="st-status">${label}</span>`:''}</div>
