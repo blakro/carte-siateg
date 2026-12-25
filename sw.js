@@ -1,7 +1,7 @@
 /* Carte SIATeG — service worker
    Précache le "shell" de l'app pour un lancement hors-ligne,
-   et met en cache à la volée les ressources externes (polices, libs, moteur OCR). */
-const CACHE = 'carte-forum-v10';  // v10 : heures d'origine + bandeau d'info sur le retard
+   et met en cache à la volée le reste (moteur OCR, polices « latin-ext »). */
+const CACHE = 'carte-forum-v11';  // v11 : polices hébergées avec l'app, affichage d'après-forum
 const SHELL = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const SHELL = [
   './vendor/jsQR.js',
   './vendor/tesseract/tesseract.min.js',   // entrée OCR (léger) ; cœur WASM + langue = cache à la volée
   './vendor/tesseract/worker.min.js',
+  './vendor/fonts/inter-latin.woff2',
+  './vendor/fonts/space-grotesk-latin.woff2',
+  './vendor/fonts/space-mono-latin-400.woff2',
+  './vendor/fonts/space-mono-latin-700.woff2',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
@@ -38,13 +42,17 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
-        .then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return r; })
+        .then(r => {
+          // une page d'erreur du serveur ne doit pas remplacer la copie hors-ligne
+          if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); }
+          return r;
+        })
         .catch(() => caches.match('./index.html'))
     );
     return;
   }
 
-  // Reste (icônes, polices, librairies CDN, assets Tesseract) : cache d'abord
+  // Reste (icônes, polices, librairies, moteur OCR) : cache d'abord
   e.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;

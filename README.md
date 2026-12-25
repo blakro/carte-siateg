@@ -5,6 +5,10 @@ ton contact (et le sien) est enregistré, en 2 secondes, sans rien installer.
 
 ### 👉 Ouvre l'app : **https://blakro.github.io/carte-siateg/**
 
+Faite pour le forum SIATeG, à Niamey les 23 et 24 juillet 2026. Le forum est passé,
+l'app reste : ta carte, le scan et ton carnet marchent toujours, le programme est
+consultable, et [tout se réadapte à un autre évènement](#réutiliser-pour-un-autre-forum).
+
 - 📱 **Ta carte** — nom, poste, téléphone, email, LinkedIn, GitHub, en un QR à montrer
 - 🤝 **Échange instantané** — scanne le QR d'un autre participant, il apparaît dans ton carnet
 - 💬 **Partage en un tap** — envoie ta carte par **WhatsApp** ; le lien ouvre l'app chez ton contact
@@ -12,7 +16,8 @@ ton contact (et le sien) est enregistré, en 2 secondes, sans rien installer.
 - 📸 **Carte papier ? Pas de souci** — prends-la en photo, l'app lit le texte toute seule (OCR)
 - 🗓️ **Le programme du forum** — frise chronologique, sessions favorites, ajout au calendrier
 - 🎨 **Confort de lecture** — thème jour/nuit, taille du texte réglable
-- 🔒 **100 % privé** — tout reste sur ton téléphone, rien n'est envoyé sur un serveur
+- 🔒 **100 % privé** — tout reste sur ton téléphone, rien n'est envoyé sur un serveur ;
+  même les polices et le lecteur de cartes sont fournis avec l'app
 - 🆓 **Gratuit, sans compte, sans pub** — juste un lien à ouvrir
 
 Ça fonctionne dans le navigateur du téléphone, s'installe comme une vraie appli
@@ -23,6 +28,15 @@ ton contact (et le sien) est enregistré, en 2 secondes, sans rien installer.
 - `manifest.webmanifest` — permet l'installation sur l'écran d'accueil
 - `sw.js` — service worker (lancement hors-ligne)
 - `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`, `apple-touch-icon.png` — icônes
+- `vendor/` — QR (lecture et création), lecteur de cartes papier (Tesseract) et polices
+  (Inter, Space Grotesk, Space Mono, licence libre OFL)
+- `tests/` — vérifications automatiques
+
+## Ne perds pas tes contacts
+Le carnet est gardé dans le navigateur, sur ce téléphone seulement : vider les données du
+navigateur l'efface. Sur iPhone, Safari peut aussi le faire tout seul après une semaine
+d'utilisation sans ouvrir l'app, sauf si elle est installée sur l'écran d'accueil.
+Le plus sûr : **Contacts → Tout ajouter à mes contacts**.
 
 ## Important
 L'installation et le mode hors-ligne exigent que le site soit **servi en HTTPS**.
@@ -51,8 +65,8 @@ Une fois l'app hébergée en HTTPS, le QR de ta carte devient par défaut un **l
 intelligent** : la personne qui le scanne avec son appareil photo ouvre l'app
 avec ta carte dedans, et choisit en un tap **Enregistrer le contact** et/ou
 **Créer ma carte à mon tour** — elle obtient alors son propre QR viral, et
-l'app se propage de personne en personne. Aucune donnée ne transite par un
-serveur : la carte est encodée dans le lien lui-même.
+l'app se propage de personne en personne. La carte est encodée dans le lien
+lui-même, dans la partie après le `#`, que le navigateur n'envoie pas au serveur.
 
 Un sélecteur sous le QR permet de basculer en mode **« Contact direct »**
 (vCard pure) : utile si le réseau du forum est saturé, car ce mode fonctionne
@@ -77,7 +91,8 @@ heure, type de session (panel, conférence…), présentiel/hybride, intervenant
 modérateur. Le statut se met à jour tout seul (**Terminé / En cours / À suivre**)
 et chaque session peut être ajoutée au calendrier du téléphone en un tap
 (fichier `.ics` standard — Google Agenda, Apple Calendrier, Outlook…). Un bouton
-en bas exporte tout l'agenda d'un coup.
+en bas exporte tout l'agenda d'un coup. Une fois le forum fini, l'app le signale et
+retire les boutons de calendrier.
 
 ## Réutiliser pour un autre forum
 Ouvre `index.html`, tout en haut du script cherche le bloc `EVENT` :
@@ -89,7 +104,7 @@ const EVENT = {
 };
 ```
 Change ces valeurs (elles apparaissent dans la note des contacts et les exports).
-Tu peux aussi ajuster la ligne de coordonnées dans l'en-tête du `index.html`.
+La note « Rencontré à … » n'est ajoutée que pendant le forum et la semaine qui suit.
 
 Juste en dessous, le bloc `PROGRAM` contient le programme. Ajoute/modifie les
 journées et les sessions :
@@ -97,7 +112,7 @@ journées et les sessions :
 const PROGRAM = {
   days: [
     { date: "2026-07-23", label: "Jour 1 — 23 juillet", sessions: [
-      { start:"09:10", end:"10:00", place:"Présentiel", kind:"Panel de haut niveau",
+      { start:"09:10", end:"10:00", place:"Présentiel", kind:"Panel de haut niveau", salle:"…facultatif…",
         title:"…", desc:"…facultatif…", who:["Intervenant 1","Intervenant 2"], mod:"Modérateur" },
       // brk:true pour les pauses / logistique (pas de bouton calendrier)
     ]}
@@ -106,6 +121,15 @@ const PROGRAM = {
 };
 ```
 Le champ `date` (format `AAAA-MM-JJ`) sert au statut « en cours » et aux fichiers `.ics`.
+
+Vérifie ensuite que rien n'est cassé (Node 20 ou plus, rien à installer) :
+```bash
+node --test tests/*.test.mjs
+```
+Ces tests contrôlent les dates et horaires du programme, le lien de partage, la lecture des
+cartes papier et les fichiers nécessaires hors-ligne. GitHub les relance à chaque modification.
+Pense aussi à changer le numéro de `CACHE` dans `sw.js` : c'est ce qui déclenche la mise à jour
+chez les gens qui ont déjà l'app.
 
 ## Notes techniques
 - Données (profil + contacts) stockées localement sur l'appareil.
